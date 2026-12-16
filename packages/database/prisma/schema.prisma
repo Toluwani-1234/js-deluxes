@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(STAFF)
+  createdAt    DateTime  @default(now())
+  resetTokens  PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id          String    @id @default(cuid())
+  adminUserId String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([adminUserId])
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  imageUrl  String?
+  sortOrder Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Product {
+  id          String         @id @default(cuid())
+  name        String
+  slug        String         @unique
+  brand       String?
+  description String
+  price       Int
+  salePrice   Int?
+  stock       Int            @default(0)
+  isPublished Boolean        @default(true)
+  isFeatured  Boolean        @default(false)
+  categoryId  String
+  flashSaleId String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  orderItems  OrderItem[]
+  category    Category       @relation(fields: [categoryId], references: [id])
+  flashSale   FlashSale?     @relation(fields: [flashSaleId], references: [id])
+  images      ProductImage[]
+
+  @@index([categoryId])
+  @@index([flashSaleId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  url       String
+  altText   String?
+  sortOrder Int     @default(0)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model FlashSale {
+  id        String    @id @default(cuid())
+  name      String
+  isActive  Boolean   @default(false)
+  startsAt  DateTime?
+  endsAt    DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  orderNumber       String      @unique
+  customerName      String
+  email             String
+  phone             String
+  address           String
+  city              String
+  state             String
+  deliveryMethod    String
+  deliveryCost      Int
+  subtotal          Int
+  total             Int
+  status            OrderStatus @default(PENDING)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+  archivedAt        DateTime?
+  cancellationToken String?     @unique
+  items             OrderItem[]
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  productId String?
+  name      String
+  price     Int
+  imageUrl  String?
+  qty       Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product? @relation(fields: [productId], references: [id])
+}
+
+model SiteSettings {
+  id                String  @id @default("singleton")
+  announcementText  String  @default("Complimentary delivery in Warri on orders over ₦75,000")
+  freeDeliveryOver  Int     @default(75000)
+  whatsappNumber    String  @default("2349034175622")
+  instagramUrl      String?
+  tiktokUrl         String  @default("https://www.tiktok.com/@js_deluxe_ng")
+  bankAccountName   String  @default("")
+  bankAccountNumber String  @default("")
+  bankName          String  @default("")
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  quote       String
+  author      String
+  location    String
+  isPublished Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}

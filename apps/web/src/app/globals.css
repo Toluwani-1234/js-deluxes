@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: theme("colors.paper");
+  color: theme("colors.ink");
+  overflow-x: hidden;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center gap-3 rounded-full border px-5 py-3.5 text-xs font-semibold uppercase tracking-widest transition sm:px-6;
+}
+
+.btn-dark {
+  @apply btn border-clay bg-clay text-white hover:bg-transparent hover:text-clay;
+}
+
+.btn-light {
+  @apply btn border-white bg-white text-deep hover:bg-transparent hover:text-white;
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center rounded-full bg-clay px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.input {
+  @apply mt-1.5 block w-full rounded-lg border border-line bg-white px-3.5 py-3 font-sans text-sm text-ink outline-none focus:border-clay;
+}
+
+.quick-add {
+  @apply cursor-pointer border-0 text-center;
+}
+
+@media (hover: none) {
+  .quick-add {
+    opacity: 1 !important;
+  }
+}
+
+@media (max-width: 639px) {
+  .btn {
+    @apply px-4 py-3 text-[10px];
+  }
+}
+:focus-visible {
+  outline: 2px solid theme("colors.clay");
+  outline-offset: 3px;
+}
+.bg-embroidery {
+  background-image:
+    radial-gradient(
+      circle at 1px 1px,
+      rgba(255, 255, 255, 0.14) 1px,
+      transparent 1.4px
+    ),
+    repeating-linear-gradient(
+      45deg,
+      rgba(122, 51, 80, 0.35) 0 2px,
+      transparent 2px 14px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(122, 51, 80, 0.25) 0 2px,
+      transparent 2px 14px
+    );
+  background-size:
+    18px 18px,
+    28px 28px,
+    28px 28px;
+}
